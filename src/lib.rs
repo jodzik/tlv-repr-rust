@@ -51,7 +51,7 @@ impl ReprType {
     }
 }
 
-#[derive(Clone, PartialEq, Eq)]
+#[derive(Clone)]
 pub struct Descriptor {
     tag: u8,
     name: String,
@@ -69,6 +69,40 @@ pub struct Descriptor {
     display_override_fn: Option<fn(&TlvReprValue) -> String>,
     parse_override_fn: Option<fn(Option<u8>, &str) -> Result<Vec<u8>, String>>,
     usage_override: Option<(String, String)>,
+}
+
+impl PartialEq for Descriptor {
+    fn eq(&self, other: &Self) -> bool {
+        if self.tag != other.tag {
+            return false;
+        }
+        if self.name != other.name {
+            return false;
+        }
+        if self.repr_type != other.repr_type {
+            return false;
+        }
+        if self.range != other.range {
+            return false;
+        }
+        if self.max_size != other.max_size {
+            return false;
+        }
+        if self.exact != other.exact {
+            return false;
+        }
+        if self.non_empty != other.non_empty {
+            return false;
+        }
+        if self.subtags_map != other.subtags_map {
+            return false;
+        }
+        if self.enum_map != other.enum_map {
+            return false;
+        }
+
+        return true;
+    }
 }
 
 impl Default for Descriptor {
@@ -118,6 +152,8 @@ impl Descriptor {
             ..Default::default()
         }
     }
+
+    pub fn name<'a>(&'a self) -> &'a str {&self.name}
 
     pub fn get_type_as_string(&self) -> String {
         if self.is_enum() {
@@ -200,6 +236,8 @@ impl Descriptor {
             None
         }
     }
+
+    pub fn subtags_map<'a>(&'a self) -> &'a Option<Vec<(u8, String)>> {&self.subtags_map}
 
     pub fn tag(&self) -> u8 {self.tag}
 
@@ -456,6 +494,12 @@ impl TlvRepr {
     pub fn descriptor<'a>(&'a self) -> &'a Descriptor {&self.descriptor}
 
     pub fn subtag<'a>(&'a self) -> &'a Option<(u8, String)> {&self.subtag}
+
+    pub fn subtag_u8(&self) -> Option<u8> {self.subtag.as_ref().map(|v| v.0)}
+
+    pub fn tag(&self) -> u8 {self.descriptor.tag}
+
+    pub fn name<'a>(&'a self) -> &'a str {&self.descriptor.name}
 
     pub fn to_string_brief(&self) -> String {
         let subtag_str = if let Some(subtag) = &self.subtag {
